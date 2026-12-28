@@ -7,8 +7,15 @@ Personal fork of [langsdorffkernel A13 (A14 vendor port)](https://github.com/s5e
 - KazeSU as its root solution
 - CPU overclock to 2300 MHz (2.3ghz on a power-saver cpu btw 🥀)
 - Single kernel that can be switched both to enforcing and permissive (you can use kernel tune apps like hktweaks to change it or use this command on termux:
-  su -c setenforce 0 `for enforcing`
-  su -c setenforce 1 `for permissive`
+<p align="center">
+	`for enforcing`
+  
+	 su -c setenforce 0
+
+<p align="center">
+`for enforcing`
+  
+    su -c setenforce 1
 
 - Boots into the energy-aware governor by default (you can change it though a kernel turning app)
 
