@@ -1,0 +1,13 @@
+langsdorffkernel A13 fork for Samsung Galaxy A135F
+
+Greetings, from Boffyz! and huge thanks for Command Weyland for making this kernel! (⁠ ⁠╹⁠▽⁠╹⁠ ⁠)
+
+Fork maintainer: Boffyz
+Upstream kernel and 4.1.2 patches: Command Weyland / s5e3830-dev
+  https://github.com/s5e3830-dev/langsdorffkernel-a13
+Original langsdorffkernel: langsdorff
+  https://github.com/clangsdorff/langsdorffkernel-a13
+Base kernel: Gabriel2392
+  https://github.com/Gabriel2392
+KazeSU: https://github.com/KazeSU/KazeSU
+KernelSU upstream: https://github.com/tiann/KernelSU

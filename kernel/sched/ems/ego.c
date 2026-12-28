@@ -1285,13 +1285,6 @@ struct cpufreq_governor energy_aware_gov = {
 	.limits			= ego_limits,
 };
 
-#ifdef CONFIG_CPU_FREQ_DEFAULT_GOV_ENERGYAWARE
-struct cpufreq_governor *cpufreq_default_governor(void)
-{
-	return &energy_aware_gov;
-}
-#endif
-
 static int ego_register(struct kobject *ems_kobj)
 {
 	ego_kobj = kobject_create_and_add("ego", ems_kobj);

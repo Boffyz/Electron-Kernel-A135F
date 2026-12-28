@@ -7,7 +7,7 @@ on:
       - a13-port
 
 jobs:
-  Enforcing:
+  Build:
     runs-on: ubuntu-22.04
 
     steps:
@@ -34,34 +34,5 @@ jobs:
     - name: Upload
       uses: actions/upload-artifact@v7
       with:
-        name: A13-Kernel-Enforcing
-        path: kernel_build/langsdorff@a13*
-  Permissive:
-    runs-on: ubuntu-22.04
-
-    steps:
-    - name: Checkout
-      uses: actions/checkout@v6
-      with:
-        fetch-depth: 0
-    - name: Install tools
-      run: |
-        sudo apt-get update
-        sudo apt-get install python2 pahole libelf-dev zstd brotli -y
-        DIR="$(readlink -f .)"
-        PARENT_DIR="$(readlink -f "${DIR}/..")"
-        git clone https://gitlab.com/tejas101k/clang-r450784d.git/ "$PARENT_DIR/clang-r450784d" --depth=1
-    - uses: rui314/setup-mold@v1
-    - name: Setup KazeSU
-      run: |
-        rm -rf KernelSU
-        git config --global url."https://github.com/KazeSU/KazeSU".insteadOf "https://git.zako.shirkneko.top:20004/KazeSU/KazeSU"
-        curl -LSs "https://raw.githubusercontent.com/KazeSU/KazeSU/main/kernel/setup.sh" | bash
-    - name: Build
-      run: |
-        XY_TAG=$(git describe --tags --abbrev=0 origin/a13-port) VARIANT=p bash kernel_build/builda13.sh "$(pwd)"
-    - name: Upload
-      uses: actions/upload-artifact@v7
-      with:
-        name: A13-Kernel-Permissive
+        name: A135F Kernel
         path: kernel_build/langsdorff@a13*

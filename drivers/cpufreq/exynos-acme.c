@@ -6,6 +6,8 @@
  * published by the Free Software Foundation.
  *
  * Exynos ACME(A Cpufreq that Meets Every chipset) driver implementation
+ *
+ * Greetings, from Boffyz! and huge thanks for Command Weyland for making this kernel! (⁠ ⁠╹⁠▽⁠╹⁠ ⁠)
  */
 
 #define pr_fmt(fmt)	KBUILD_MODNAME ": " fmt

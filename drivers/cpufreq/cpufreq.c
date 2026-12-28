@@ -1104,8 +1104,14 @@ static int cpufreq_init_policy(struct cpufreq_policy *policy)
 		}
 
 		if (!gov) {
-			gov = cpufreq_default_governor();
-			__module_get(gov->owner);
+			/* energy_aware lives in the ems module; fall back until it is available */
+			gov = get_governor("schedutil");
+			if (!gov) {
+				gov = cpufreq_fallback_governor();
+				if (!gov)
+					return -ENODEV;
+				__module_get(gov->owner);
+			}
 		}
 
 	} else {
@@ -2924,16 +2930,25 @@ EXPORT_SYMBOL_GPL(cpufreq_unregister_driver);
 
 static int __init cpufreq_core_init(void)
 {
-	struct cpufreq_governor *gov = cpufreq_default_governor();
-
 	if (cpufreq_disabled())
 		return -ENODEV;
 
 	cpufreq_global_kobject = kobject_create_and_add("cpufreq", &cpu_subsys.dev_root->kobj);
 	BUG_ON(!cpufreq_global_kobject);
 
-	if (!strlen(default_governor))
+	if (!strlen(default_governor)) {
+#ifdef CONFIG_CPU_FREQ_DEFAULT_GOV_ENERGYAWARE
+		/*
+		 * energy_aware is registered by the ems module, which is loaded
+		 * before exynos_acme creates any policy.
+		 */
+		strncpy(default_governor, "energy_aware", CPUFREQ_NAME_LEN);
+#else
+		struct cpufreq_governor *gov = cpufreq_default_governor();
+
 		strncpy(default_governor, gov->name, CPUFREQ_NAME_LEN);
+#endif
+	}
 
 	return 0;
 }
