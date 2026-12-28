@@ -27,12 +27,7 @@ its a personal fork but your choice ig
 # where is kazesu??????
 https://github.com/KazeSU/KazeSU
 
-**Credits**
+# Credits
 - [Command Weyland / s5e3830-dev](https://github.com/s5e3830-dev/langsdorffkernel-a13) for the original kernel
 - [KazeSU](https://github.com/KazeSU/KazeSU) (ui looked cool lmao)
 - deepseek (im sorry)
-- Claude/Deepseep 🫩
-
-**Device & Notes**
-- Device: A135F (Exynos 850)
-- Vendor: A145FXXSGDZK1
