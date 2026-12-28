@@ -26,13 +26,10 @@ Personal fork of [langsdorffkernel A13 (A14 vendor port)](https://github.com/s5e
 - nothing from what i know (other than thermal throlling which is a built-in safety mechanism)
 
 # Installation
-> though odin (ap slot)
+though odin (ap slot)
 
 # is it stable enough?
 its a personal fork but your choice ig
-
-# where is kazesu??????
-https://github.com/KazeSU/KazeSU
 
 # Credits
 - [Command Weyland / s5e3830-dev](https://github.com/s5e3830-dev/langsdorffkernel-a13) for the original kernel
