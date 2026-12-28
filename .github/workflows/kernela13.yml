@@ -2,6 +2,9 @@ name: A13 Kernel Build
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - a13-port
 
 jobs:
   Enforcing:
@@ -20,6 +23,11 @@ jobs:
         PARENT_DIR="$(readlink -f "${DIR}/..")"
         git clone https://gitlab.com/tejas101k/clang-r450784d.git/ "$PARENT_DIR/clang-r450784d" --depth=1
     - uses: rui314/setup-mold@v1
+    - name: Setup KazeSU
+      run: |
+        rm -rf KernelSU
+        git config --global url."https://github.com/KazeSU/KazeSU".insteadOf "https://git.zako.shirkneko.top:20004/KazeSU/KazeSU"
+        curl -LSs "https://raw.githubusercontent.com/KazeSU/KazeSU/main/kernel/setup.sh" | bash
     - name: Build
       run: |
         XY_TAG=$(git describe --tags --abbrev=0 origin/a13-port) VARIANT=e bash kernel_build/builda13.sh "$(pwd)"
@@ -44,6 +52,11 @@ jobs:
         PARENT_DIR="$(readlink -f "${DIR}/..")"
         git clone https://gitlab.com/tejas101k/clang-r450784d.git/ "$PARENT_DIR/clang-r450784d" --depth=1
     - uses: rui314/setup-mold@v1
+    - name: Setup KazeSU
+      run: |
+        rm -rf KernelSU
+        git config --global url."https://github.com/KazeSU/KazeSU".insteadOf "https://git.zako.shirkneko.top:20004/KazeSU/KazeSU"
+        curl -LSs "https://raw.githubusercontent.com/KazeSU/KazeSU/main/kernel/setup.sh" | bash
     - name: Build
       run: |
         XY_TAG=$(git describe --tags --abbrev=0 origin/a13-port) VARIANT=p bash kernel_build/builda13.sh "$(pwd)"
