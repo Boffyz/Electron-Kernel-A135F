@@ -741,6 +741,15 @@ static struct thermal_zone_device* parse_ect_cooling_level(struct thermal_coolin
 		temperature = function->range_list[i].lower_bound_temperature;
 		freq = function->range_list[i].max_frequency;
 
+		/*
+		 * The vendor ECT table still caps the coolest CPU thermal
+		 * range at the stock top OPP (2.21 GHz). Let that range use
+		 * the actual top OPP so the 2.3 GHz overclock is usable
+		 * below the first throttling trip (76 C).
+		 */
+		if (i == 0 && freq < cpufreq_cdev->freq_table[0].frequency)
+			freq = cpufreq_cdev->freq_table[0].frequency;
+
 		instance = get_thermal_instance(tz, cdev, i);
 		if (!instance) {
 			pr_err("%s: (%s, %d)instance isn't valid\n", __func__, tz_name, i);
