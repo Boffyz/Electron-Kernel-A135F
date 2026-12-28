@@ -1,7 +1,7 @@
 # what the hell is this
 me try to learn android kernel development :3
 
-Personal fork of [langsdorffkernel A13 (A14 vendor port)](https://github.com/s5e3830-dev/langsdorffkernel-a13), modified to make the exynos850 prosessor to be a fucking nuclear bomb :3
+Personal fork of [langsdorffkernel A13 kernel](https://github.com/s5e3830-dev/langsdorffkernel-a13), modified to make the exynos850 prosessor to be a fucking nuclear bomb :3
 
 # Features?
 - KazeSU as its root solution
