@@ -11,3 +11,6 @@ me try to learn android kernel development :3
 
 # is it stable enough?
 its a personal fork but your choice ig
+
+# where is kazesu??????
+https://github.com/KazeSU/KazeSU
