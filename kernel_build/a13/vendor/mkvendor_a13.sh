@@ -138,6 +138,8 @@ for key in SEC_FLOATING_FEATURE_SENSOR_CONFIG_SABC_CAMERA_TYPE SEC_FLOATING_FEAT
     grep -q "<$key>" "$ff" || sed -i "s#^\(\s*\)</SecFloatingFeatureSet>#$line\n\1</SecFloatingFeatureSet>#" "$ff"
     grep -q "<$key>" "$ff"
 done
+# sed -i replaces the inode, which drops the SELinux label
+label vendor_configs_file "$ff"
 
 # Lines that only log errors on A13: no persist or spu partition, /data is not mounted
 # at "on init", the vendor is read-only and some binaries are missing (32-bit, goodix, dhcpcd, wpal).

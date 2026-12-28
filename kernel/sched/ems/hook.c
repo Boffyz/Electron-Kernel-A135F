@@ -161,6 +161,39 @@ static void ems_hook_update_misfit_status(void *data, struct task_struct *p,
 	ems_update_misfit_status(p, rq, need_update);
 }
 
+static void ems_hook_replace_next_task_fair(void *data, struct rq *rq,
+			struct task_struct **p_ptr, struct sched_entity **se_ptr,
+			bool *repick, bool simple, struct task_struct *prev)
+{
+	ems_replace_next_task_fair(rq, p_ptr, se_ptr, repick, simple, prev);
+}
+
+static void ems_hook_check_preempt_wakeup(void *data, struct rq *rq,
+			struct task_struct *p, bool *preempt, bool *nopreempt,
+			int wake_flags, struct sched_entity *se,
+			struct sched_entity *pse, int next_buddy_marked,
+			unsigned int granularity)
+{
+	ems_check_preempt_wakeup(rq, p, preempt, nopreempt);
+}
+
+static void ems_hook_do_sched_yield(void *data, struct rq *rq)
+{
+	ems_do_sched_yield(rq);
+}
+
+static void ems_hook_binder_wakeup_ilocked(void *data, struct task_struct *p,
+			bool sync, struct binder_proc *proc)
+{
+	ems_set_binder_task(p, sync, proc);
+}
+
+static void ems_hook_binder_restore_priority(void *data,
+			struct binder_transaction *t, struct task_struct *p)
+{
+	ems_clear_binder_task(p);
+}
+
 /******************************************************************************
  * built-in tracepoint                                                        *
  ******************************************************************************/
@@ -290,6 +323,26 @@ int hook_init(void)
 		return ret;
 
 	ret = register_trace_android_vh_arch_set_freq_scale(ems_hook_arch_set_freq_scale, NULL);
+	if (ret)
+		return ret;
+
+	ret = register_trace_android_vh_binder_restore_priority(ems_hook_binder_restore_priority, NULL);
+	if (ret)
+		return ret;
+
+	ret = register_trace_android_vh_binder_wakeup_ilocked(ems_hook_binder_wakeup_ilocked, NULL);
+	if (ret)
+		return ret;
+
+	ret = register_trace_android_rvh_do_sched_yield(ems_hook_do_sched_yield, NULL);
+	if (ret)
+		return ret;
+
+	ret = register_trace_android_rvh_check_preempt_wakeup(ems_hook_check_preempt_wakeup, NULL);
+	if (ret)
+		return ret;
+
+	ret = register_trace_android_rvh_replace_next_task_fair(ems_hook_replace_next_task_fair, NULL);
 	if (ret)
 		return ret;
 /*

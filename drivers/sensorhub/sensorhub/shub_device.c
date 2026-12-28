@@ -32,6 +32,7 @@
 #include "../vendor/shub_vendor.h"
 #include "../others/shub_motor_callback.h"
 #include "../others/shub_panel.h"
+#include "../others/shub_prox_assist.h"
 #include "../debug/shub_dump.h"
 #include "../factory/shub_factory.h"
 #include "../sensor/light.h"
@@ -422,10 +423,12 @@ int enable_sensor_vdd(void)
 	shub_infof();
 
 	if (shub_data->sensor_vdd_regulator) {
-		if (regulator_is_enabled(shub_data->sensor_vdd_regulator) == 0) {
+		if (!shub_data->sensor_vdd_enabled) {
 			ret = regulator_enable(shub_data->sensor_vdd_regulator);
 			if (ret)
 				shub_err("sensor vdd regulator enable failed, ret = %d", ret);
+			else
+				shub_data->sensor_vdd_enabled = true;
 		} else {
 			shub_info("sensor vdd regulator is already enabled");
 		}
@@ -458,10 +461,12 @@ int disable_sensor_vdd(void)
 	shub_infof();
 
 	if (shub_data->sensor_vdd_regulator) {
-		if (regulator_is_enabled(shub_data->sensor_vdd_regulator)) {
+		if (shub_data->sensor_vdd_enabled) {
 			ret = regulator_disable(shub_data->sensor_vdd_regulator);
 			if (ret)
 				shub_err("sensor vdd regulator disable failed, ret = %d", ret);
+			else
+				shub_data->sensor_vdd_enabled = false;
 		} else {
 			shub_info("sensor vdd regulator is already disabled");
 		}
@@ -625,6 +630,7 @@ int shub_probe(struct platform_device *pdev)
 	}
 
 	init_shub_panel();
+	init_shub_prox_assist();
 #if IS_ENABLED(CONFIG_SEC_PANEL_NOTIFIER_V2) && IS_ENABLED(CONFIG_SHUB_PANEL_NOTIFY)
 	init_shub_panel_callback();
 #endif
@@ -675,6 +681,7 @@ void shub_shutdown(struct platform_device *pdev)
 
 	sensorhub_shutdown();
 	remove_shub_panel();
+	remove_shub_prox_assist();
 #if IS_ENABLED(CONFIG_SEC_PANEL_NOTIFIER_V2) && IS_ENABLED(CONFIG_SHUB_PANEL_NOTIFY)
 	remove_shub_panel_callback();
 #endif
