@@ -1,8 +1,8 @@
 ![Alt text](banner/banner.jpg?raw=true "Logo")
-
 <div align="center">
-	Electron Custom Kernel for the Samsung Galaxy A13 (Exynos850)
-
+Electron Custom Kernel for the Samsung Galaxy A13 (Exynos850)
+</div>
+	
 # what the hell is this
 Personal fork of [langsdorffkernel A13 kernel](https://github.com/s5e3830-dev/langsdorffkernel-a13), modified to make the **Exynos850** prosessor to be *a fucking nuclear bomb :3* (or just me try to learn android kernel development :3)
 
@@ -10,22 +10,28 @@ Personal fork of [langsdorffkernel A13 kernel](https://github.com/s5e3830-dev/la
 - **KazeSU** as *its root solution*
 - CPU overclock to **2300 MHz** (2.3ghz on *a power-saver cpu* btw 🥀)
 - Single kernel that can be switched both **enforcing** and **permissive** (you can use kernel-tuning apps like hktweaks to change it or use this command on termux:
-<p align="center">
+<div align="center">
 	<ins>for permissive</ins>
   
 	 su -c setenforce 0
+</div>
 
-<p align="center">
+<div align="center">
 	<ins>for enforcing</ins>
   
     su -c setenforce 1
+</div>
 
 - Boots into the **energy-aware governor** by default (you can change it though a kernel-turning app)
 
+
 > [!CAUTION]
-> Im not responsible on device bricking, random bootloops or no boot at all
+> **I'm not responsible for bricked devices, random bootloops, or devices that refuse to boot.**
 >
-> **you're the one who decided to flash this kernel**
+> You're the one who decided to flash this kernel. :3
+
+> [!NOTE]
+> if you really want to flash this kernel, make sure to backup your boot and dtbo images though a custom recovery like twrp (as it modifies both files)
 
 # Can this work on OneUI based roms?
 - *idfk 😭*
