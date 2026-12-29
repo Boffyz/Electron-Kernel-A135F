@@ -1,3 +1,5 @@
+
+
 # what the hell is this
 Personal fork of [langsdorffkernel A13 kernel](https://github.com/s5e3830-dev/langsdorffkernel-a13), modified to make the **Exynos850** prosessor to be *a fucking nuclear bomb :3* (or just me try to learn android kernel development :3)
 
