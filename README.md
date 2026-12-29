@@ -26,9 +26,9 @@ Personal fork of [langsdorffkernel A13 kernel](https://github.com/s5e3830-dev/la
 
 
 > [!CAUTION]
-> **I'm not responsible for bricked devices, random bootloops, or devices that refuse to boot.**
+> **I'm not responsible for bricked devices, random bootloops, or your A13 Exynos refusing to boot.**
 >
-> You're the one who decided to flash this kernel. :3
+> **You're** the one who's deciding to flash this kernel
 
 > [!NOTE]
 > if you really want to flash this kernel, make sure to backup your boot and dtbo images though a custom recovery like twrp (as it modifies both files)
