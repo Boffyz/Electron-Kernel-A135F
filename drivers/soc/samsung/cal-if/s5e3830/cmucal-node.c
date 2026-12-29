@@ -19,6 +19,8 @@ struct cmucal_pll_table pll_mmc_rate_table[] = {
 };
 
 struct cmucal_pll_table pll_cpucl0_rate_table[] = {
+	/* 26 MHz * 531 / 6 = 2301 MHz (nominal 2.3 GHz, p=6 m=531 s=0) */
+	PLL_RATE_MPS(2300000000, 531, 6, 0),
 	PLL_RATE_MPS(2000000000, 615, 4, 1),
 	PLL_RATE_MPS(1600000000, 246, 4, 0),
 	PLL_RATE_MPS(1150000000, 442, 5, 1),
@@ -26,6 +28,8 @@ struct cmucal_pll_table pll_cpucl0_rate_table[] = {
 };
 
 struct cmucal_pll_table pll_cpucl1_rate_table[] = {
+	/* 26 MHz * 531 / 6 = 2301 MHz (nominal 2.3 GHz, p=6 m=531 s=0) */
+	PLL_RATE_MPS(2300000000, 531, 6, 0),
 	PLL_RATE_MPS(2000000000, 615, 4, 1),
 	PLL_RATE_MPS(1600000000, 246, 4, 0),
 	PLL_RATE_MPS(1150000000, 442, 5, 1),

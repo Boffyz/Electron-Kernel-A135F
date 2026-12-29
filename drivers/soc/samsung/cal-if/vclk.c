@@ -318,9 +318,13 @@ unsigned int vclk_get_max_freq(unsigned int id)
 
 	if (vclk && vclk->lut) {
 		/*
-		 * Report the real max frequency only. 2.3 GHz is not in the
-		 * ACPM/ECT DVFS table, so the kernel must not report it.
+		 * Experimental 2.3 GHz top step. The CPUCL0/CPUCL1 LUT is
+		 * loaded from ECT firmware and ends at 2210000. ACPM firmware
+		 * performs the real clock/voltage change, so this exposes the
+		 * 2300000 request without changing the firmware table.
 		 */
+		if (vclk->max_freq == 2002000 || vclk->max_freq == 2210000)
+			vclk->max_freq = 2300000;
 		rate = vclk->max_freq;
 	}
 
