@@ -21,7 +21,7 @@ Personal fork of [langsdorffkernel A13 kernel](https://github.com/s5e3830-dev/la
 - *idfk 😭*
 
 # Known Issues
-- nothing from what i know (other than **thermal throlling** which is a built-in safety mechanism)
+- opening the camera makes a **"marble/clicking"** sound effect and **thermal throlling**
 
 # Installation
 though **odin** (ap slot)
