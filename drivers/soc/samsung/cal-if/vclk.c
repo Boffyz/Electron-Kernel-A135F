@@ -317,8 +317,10 @@ unsigned int vclk_get_max_freq(unsigned int id)
 	vclk = cmucal_get_node(id);
 
 	if (vclk && vclk->lut) {
-		if (vclk->max_freq == 2002000 || vclk->max_freq == 2210000)
-			vclk->max_freq = 2300000;
+		/*
+		 * Report the real max frequency only. 2.3 GHz is not in the
+		 * ACPM/ECT DVFS table, so the kernel must not report it.
+		 */
 		rate = vclk->max_freq;
 	}
 

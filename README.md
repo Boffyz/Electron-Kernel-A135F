@@ -8,7 +8,8 @@ Personal fork of [langsdorffkernel A13 kernel](https://github.com/s5e3830-dev/la
 
 # Features?
 - **KazeSU** as *its root solution*
-- CPU overclock to **2300 MHz** (2.3ghz on *a power-saver cpu* btw 🥀)
+- CPU overclock to **2210 MHz** (real OPP; 2.3 GHz is fake and removed because the ACPM/ECT DVFS table has no 2300 MHz level)
+- Droidspaces container support (namespaces, IPC, cgroups already enabled in both defconfigs, plus `CONFIG_DEVTMPFS_MOUNT`)
 - Single kernel that can be switched both **enforcing** and **permissive**, you can use kernel-tuning apps like hktweaks to change it or use this command on termux:
 <div align="center">
 	<ins>for permissive</ins>
