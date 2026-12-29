@@ -24,7 +24,9 @@ else
 	VERSION=$KBUILD_BUILD_VERSION
 fi
 
-if [ -z "$KBUILD_BUILD_TIMESTAMP" ]; then
+if [ -n "$KBUILD_BUILD_NO_DATE" ]; then
+	TIMESTAMP=
+elif [ -z "$KBUILD_BUILD_TIMESTAMP" ]; then
 	TIMESTAMP=`date`
 else
 	TIMESTAMP=$KBUILD_BUILD_TIMESTAMP
@@ -62,9 +64,14 @@ UTS_VERSION="$(echo $UTS_VERSION $CONFIG_FLAGS $TIMESTAMP | cut -b -$UTS_LEN)"
   printf '#define LINUX_COMPILE_BY "%s"\n' "$LINUX_COMPILE_BY"
   echo \#define LINUX_COMPILE_HOST \"$LINUX_COMPILE_HOST\"
 
-  LD_VERSION=$($LD -v | head -n1 | sed 's/(compatible with [^)]*)//' \
-		      | sed 's/[[:space:]]*$//')
-  printf '#define LINUX_COMPILER "%s"\n' "$CC_VERSION, $LD_VERSION"
+  if [ -n "$KBUILD_BUILD_COMPILER" ]; then
+    LINUX_COMPILER="$KBUILD_BUILD_COMPILER"
+  else
+    LD_VERSION=$($LD -v | head -n1 | sed 's/(compatible with [^)]*)//' \
+			| sed 's/[[:space:]]*$//')
+    LINUX_COMPILER="$CC_VERSION, $LD_VERSION"
+  fi
+  printf '#define LINUX_COMPILER "%s"\n' "$LINUX_COMPILER"
 } > .tmpcompile
 
 # Only replace the real compile.h if the new one is different,
