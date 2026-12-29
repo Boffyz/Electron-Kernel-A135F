@@ -16,6 +16,11 @@ Personal fork of [langsdorffkernel A13 kernel](https://github.com/s5e3830-dev/la
     su -c setenforce 1
 
 - Boots into the **energy-aware governor** by default (you can change it though a kernel-turning app)
+- 
+> [!CAUTION]
+> Im not responsible on device bricking, random bootloops or no boot at all
+>
+> **you're the one who decided to flash this kernel**
 
 # Can this work on OneUI based roms?
 - *idfk 😭*
