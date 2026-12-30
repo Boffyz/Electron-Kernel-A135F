@@ -44,7 +44,7 @@ jobs:
       uses: actions/upload-artifact@v7
       with:
         name: Enforcing-Build
-        path: kernel_build/langsdorff@a13*
+        path: kernel_build/Electron@A13*
   Permissive:
     needs: CheckTag
     runs-on: ubuntu-22.04
@@ -69,7 +69,7 @@ jobs:
       uses: actions/upload-artifact@v7
       with:
         name: Permissive-Build
-        path: kernel_build/langsdorff@a13*
+        path: kernel_build/Electron@A13*
   EnforcingNoOC:
     needs: CheckTag
     runs-on: ubuntu-22.04
@@ -119,11 +119,6 @@ jobs:
         XY_TAG: ${{ github.ref_name }}
       run: |
         VARIANT=p bash kernel_build/builda13.sh "$(pwd)"
-    - name: Upload
-      uses: actions/upload-artifact@v7
-      with:
-        name: PermissiveNoOC-Build
-        path: kernel_build/Electron@A13*
   Vendor:
     needs: CheckTag
     runs-on: ubuntu-24.04
@@ -161,43 +156,16 @@ jobs:
           --hash_algorithm sha256 --algorithm SHA256_RSA4096 \
           --key kernel_build/mkbootimg/gki/testdata/testkey_rsa4096.pem --do_not_generate_fec
         (cd dist && zip -9 -q "$NAME.zip" "$NAME.img" && rm "$NAME.img")
-        cp kernel_build/a13/odm_a14.img "dist/langsdorff@a13-${{ github.ref_name }}_odm.img"
-    - name: Upload
-      uses: actions/upload-artifact@v7
-      with:
-        name: Vendor-Build
-        path: |
-          dist/*_vendor.zip
-          dist/*_odm.img
+        cp kernel_build/a13/odm_a14.img "dist/Electron@A13-${{ github.ref_name }}_odm.img"
   ReleaseKernel:
     runs-on: ubuntu-22.04
-    needs: [Enforcing, Permissive, EnforcingNoOC, PermissiveNoOC, Vendor]
+    needs: [Enforcing]
     steps:
       - name: Download Enforcing Build
         uses: actions/download-artifact@v8
         with:
           name: Enforcing-Build
           path: kernel_build/enforcing
-      - name: Download Permissive Build
-        uses: actions/download-artifact@v8
-        with:
-          name: Permissive-Build
-          path: kernel_build/permissive
-      - name: Download EnforcingNoOC Build
-        uses: actions/download-artifact@v8
-        with:
-          name: EnforcingNoOC-Build
-          path: kernel_build/enforcing-nooc
-      - name: Download PermissiveNoOC Build
-        uses: actions/download-artifact@v8
-        with:
-          name: PermissiveNoOC-Build
-          path: kernel_build/permissive-nooc
-      - name: Download Vendor Build
-        uses: actions/download-artifact@v8
-        with:
-          name: Vendor-Build
-          path: kernel_build/vendor
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v3
         with:
@@ -206,6 +174,5 @@ jobs:
           prerelease: false
           files: |
             kernel_build/enforcing/Electron*
-            kernel_build/permissive/Electron*
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
