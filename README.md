@@ -4,7 +4,7 @@ Electron Custom Kernel for the Samsung Galaxy A13 (Exynos850)
 </div>
 	
 # what the hell is this
-Personal fork of [langsdorffkernel A13 kernel](https://github.com/s5e3830-dev/langsdorffkernel-a13), modified to make the **Exynos850** prosessor to be *a fucking nuclear bomb :3* (or just me try to learn android kernel development :3)
+Personal fork of [langsdorffkernel A13 kernel](https://github.com/s5e3830-dev/langsdorffkernel-a13), modified to make the **Exynos850** prosessor to be *a fucking nuclear bomb* (or just me try to learn android kernel development :3)
 
 # Features?
 - **KazeSU** as *its root solution*
