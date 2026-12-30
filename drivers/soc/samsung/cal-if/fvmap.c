@@ -341,6 +341,55 @@ static void fvmap_copy_from_sram(void __iomem *map_base, void __iomem *sram_base
 	vfree((void *)header);
 }
 
+/*
+ * Experimental real 2.3 GHz top step.
+ *
+ * ACPM firmware owns CPUCL0/CPUCL1 DVFS and looks up each FREQ_REQ in
+ * this fvmap table. Top level is rate 2210000 kHz, volt 1225000 uV and
+ * PLL_CON3 0x00ff0300 (M=255, P=3, S=0 -> 26 MHz * 255 / 3 = 2210 MHz).
+ * Replace it with 2300000 kHz, 1250000 uV and PLL_CON3 0x02130600
+ * (M=531, P=6, S=0 -> 26 MHz * 531 / 6 = 2301 MHz).
+ */
+#define FVMAP_OC_IDX_CPUCL0	2
+#define FVMAP_OC_IDX_CPUCL1	3
+#define FVMAP_OC_RATE		2300000
+#define FVMAP_OC_VOLT		1250000
+#define FVMAP_OC_PLL_CON3	0x02130600
+#define FVMAP_OC_OLD_PLL	0x00ff0300
+
+static void fvmap_oc_cpucl(void __iomem *sram, int idx, u32 expect_pll_addr)
+{
+	void __iomem *hdr = sram + idx * sizeof(struct fvmap_header);
+	u16 o_members, o_ratevolt, pll_off;
+	u32 pll_addr, rate, pms;
+
+	if (readb(hdr + 1) != 19) {
+		pr_warn("fvmap oc: idx %d: unexpected num_of_lv %d\n",
+			idx, readb(hdr + 1));
+		return;
+	}
+
+	o_members = readw(hdr + 18);
+	o_ratevolt = readw(hdr + 20);
+	pll_off = readw(sram + o_members);
+	pll_addr = readl(sram + pll_off);
+	rate = readl(sram + o_ratevolt);
+	pms = readl(sram + pll_off + 8);
+
+	if (pll_addr != expect_pll_addr || rate != 2210000 ||
+	    pms != FVMAP_OC_OLD_PLL) {
+		pr_warn("fvmap oc: idx %d: unexpected table (rate %u, pll %#x, pms %#x)\n",
+			idx, rate, pll_addr, pms);
+		return;
+	}
+
+	writel(FVMAP_OC_RATE, sram + o_ratevolt);
+	writel(FVMAP_OC_VOLT, sram + o_ratevolt + 4);
+	writel(FVMAP_OC_PLL_CON3, sram + pll_off + 8);
+	pr_info("fvmap oc: idx %d: top level -> %d kHz, %d uV, PLL_CON3 %#x\n",
+		idx, FVMAP_OC_RATE, FVMAP_OC_VOLT, FVMAP_OC_PLL_CON3);
+}
+
 int fvmap_init(void __iomem *sram_base)
 {
 	void __iomem *map_base;
@@ -352,6 +401,8 @@ int fvmap_init(void __iomem *sram_base)
 	sram_fvmap_base = sram_base;
 	pr_info("%s:fvmap initialize %p\n", __func__, sram_base);
 	margin_table_init();
+	fvmap_oc_cpucl(sram_base, FVMAP_OC_IDX_CPUCL0, 0xa090010c);
+	fvmap_oc_cpucl(sram_base, FVMAP_OC_IDX_CPUCL1, 0xa080010c);
 	fvmap_copy_from_sram(map_base, sram_base);
 
 	/* percent margin for each doamin at runtime */
