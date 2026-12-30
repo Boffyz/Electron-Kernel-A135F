@@ -8,7 +8,8 @@ Personal fork of [langsdorffkernel A13 kernel](https://github.com/s5e3830-dev/la
 
 # Features?
 - **KazeSU** as *its root solution*
-- CPU overclock: **2.21 GHz** (benchmark-proven) with an experimental **2.3 GHz** top step exposed in cpufreq
+- CPU overclocked to **2.21 GHz** with an experimental **2.3 GHz** top step exposed in cpufreq
+- GPU overclocked to **1.9GHz**
 - Support for [Droidspaces](https://www.droidspaces.org/)
 - Single kernel that can be switched both **enforcing** and **permissive**, you can use kernel-tuning apps like hktweaks to change it and use this command on termux:
 <div align="center">
