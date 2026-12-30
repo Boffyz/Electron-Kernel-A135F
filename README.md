@@ -38,7 +38,7 @@ Personal fork of [langsdorffkernel A13 kernel](https://github.com/s5e3830-dev/la
 > you might need [this vendor and odm](https://github.com/s5e3830-dev/langsdorffkernel-a13/releases) images for this kernel to boot
 
 # Can this work on OneUI based roms?
-- *[try it and see](tryitands.ee)*
+- *[try it and see](https://tryitands.ee/)*
 
 # Known Issues
 - opening the camera makes a **"marble/clicking"** sound effect and **thermal throlling**
