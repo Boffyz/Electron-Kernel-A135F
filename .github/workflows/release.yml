@@ -96,7 +96,7 @@ jobs:
       uses: actions/upload-artifact@v7
       with:
         name: EnforcingNoOC-Build
-        path: kernel_build/langsdorff@a13*
+        path: kernel_build/Electron@A13*
   PermissiveNoOC:
     needs: CheckTag
     runs-on: ubuntu-22.04
@@ -123,7 +123,7 @@ jobs:
       uses: actions/upload-artifact@v7
       with:
         name: PermissiveNoOC-Build
-        path: kernel_build/langsdorff@a13*
+        path: kernel_build/Electron@A13*
   Vendor:
     needs: CheckTag
     runs-on: ubuntu-24.04
@@ -153,7 +153,7 @@ jobs:
         md5sum -c MD5SUMS
     - name: Build vendor
       run: |
-        NAME=langsdorff@a13-${{ github.ref_name }}_vendor
+        NAME=Electron@A13-${{ github.ref_name }}_vendor
         mkdir -p dist
         sudo env PATH="$PATH" bash kernel_build/a13/vendor/mkvendor_a13.sh stock/a13_vendor stock/vendor_a14.img "dist/$NAME.img"
         sudo chown "$(id -u):$(id -g)" "dist/$NAME.img"
@@ -201,14 +201,11 @@ jobs:
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v3
         with:
-          name: langsdorff@a13-${{ github.ref_name }}
+          name: Electron@A13-${{ github.ref_name }}
           draft: false
           prerelease: false
           files: |
-            kernel_build/enforcing/langsdorff*
-            kernel_build/permissive/langsdorff*
-            kernel_build/enforcing-nooc/langsdorff*
-            kernel_build/permissive-nooc/langsdorff*
-            kernel_build/vendor/langsdorff*
+            kernel_build/enforcing/Electron*
+            kernel_build/permissive/Electron*
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
