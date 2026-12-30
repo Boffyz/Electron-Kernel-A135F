@@ -8,11 +8,11 @@ Personal fork of [langsdorffkernel A13 kernel](https://github.com/s5e3830-dev/la
 
 # Features?
 - **KazeSU** as *its root solution*
-- CPU overclock: **2.21 GHz real** (benchmark-proven) with an experimental **2.3 GHz** top step exposed in cpufreq
-  - The kernel now has a 2300 MHz PLL entry (p=6, m=531, s=0 -> 2301 MHz) for both CPU clusters
-  - CPU DVFS is executed by the ACPM firmware, whose table ends at 2210 MHz. If ACPM rejects 2300 MHz, the CPU still tops out at 2210 MHz
-- Droidspaces container support (namespaces, IPC, cgroups already enabled in both defconfigs, plus `CONFIG_DEVTMPFS_MOUNT`)
-- Single kernel that can be switched both **enforcing** and **permissive**, you can use kernel-tuning apps like hktweaks to change it or use this command on termux:
+- CPU overclock: **2.21 GHz** (benchmark-proven) with an experimental **2.3 GHz** top step exposed in cpufreq
+- The kernel now has a 2300 MHz PLL entry (p=6, m=531, s=0 -> 2301 MHz) for both CPU clusters
+- CPU DVFS is executed by the ACPM firmware, whose table ends at 2210 MHz. If ACPM rejects 2300 MHz, the CPU still tops out at 2210 MHz
+- Support for [Droidspaces](https://www.droidspaces.org/)
+- Single kernel that can be switched both **enforcing** and **permissive**, you can use kernel-tuning apps like hktweaks to change it and use this command on termux:
 <div align="center">
 	<ins>for permissive</ins>
   
@@ -25,7 +25,7 @@ Personal fork of [langsdorffkernel A13 kernel](https://github.com/s5e3830-dev/la
     su -c setenforce 1
 </div>
 
-- Boots into the **energy-aware governor** by default (you can change it though a kernel-turning app)
+- Boots into the **energy-aware governor** by default (you can change it though a kernel-tuning app)
 
 
 > [!CAUTION]
@@ -40,7 +40,7 @@ Personal fork of [langsdorffkernel A13 kernel](https://github.com/s5e3830-dev/la
 > you might need [this vendor and odm](https://github.com/s5e3830-dev/langsdorffkernel-a13/releases) images for this kernel to boot
 
 # Can this work on OneUI based roms?
-- *idfk 😭*
+- *[try it and see](tryitands.ee)*
 
 # Known Issues
 - opening the camera makes a **"marble/clicking"** sound effect and **thermal throlling**
@@ -55,3 +55,4 @@ its a **personal fork** but your choice ig
 - [Command Weyland / s5e3830-dev](https://github.com/s5e3830-dev/langsdorffkernel-a13) for the original kernel
 - [KazeSU](https://github.com/KazeSU/KazeSU)
 - deepseek (im sorry)
+- [Droidspaces](https://github.com/ravindu644/droidspaces-oss)
