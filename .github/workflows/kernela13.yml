@@ -35,4 +35,4 @@ jobs:
       uses: actions/upload-artifact@v7
       with:
         name: A135F Kernel
-        path: kernel_build/langsdorff@a13*
+        path: kernel_build/Electron@A13*
