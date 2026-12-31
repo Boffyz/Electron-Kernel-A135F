@@ -14,6 +14,7 @@ Personal fork of [langsdorffkernel A13 kernel](https://github.com/s5e3830-dev/la
 - CPU overclocked to **2210MHz (2.21 GHz)** with an experimental **2300MHz (2.3 GHz)** top step exposed in cpufreq
 - GPU overclocked to **1196 MHz (1.1GHz)**
 - Support for [Droidspaces](https://www.droidspaces.org/)
+- Boots into the **energy-aware governor** by default (you can change it though a kernel-tuning app)
 - Single kernel that can be switched both **enforcing** and **permissive**, you can use kernel-tuning apps like hktweaks to change it and use this command on termux:
 <div align="center">
 	<ins>for permissive</ins>
@@ -21,14 +22,12 @@ Personal fork of [langsdorffkernel A13 kernel](https://github.com/s5e3830-dev/la
 	 su -c setenforce 0
 </div>
 
+
 <div align="center">
 	<ins>for enforcing</ins>
   
     su -c setenforce 1
 </div>
-
-- Boots into the **energy-aware governor** by default (you can change it though a kernel-tuning app)
-
   </details>
 
 # Geekbench benchmark results
