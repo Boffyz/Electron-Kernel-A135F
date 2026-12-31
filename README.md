@@ -49,7 +49,7 @@ Personal fork of [langsdorffkernel A13 kernel](https://github.com/s5e3830-dev/la
 > [!NOTE]
 > if you really want to flash this kernel, make sure to backup your boot and dtbo images though a custom recovery like twrp (as it modifies both files)
 
-> [!NOTE]
+> [!IMPORTANT]
 > you might need [this vendor and odm](https://github.com/s5e3830-dev/langsdorffkernel-a13/releases) images for this kernel to boot
 
 # Can this work on OneUI based roms?
