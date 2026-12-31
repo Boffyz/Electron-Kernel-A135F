@@ -1,6 +1,6 @@
 ![Alt text](banner/banner.jpg?raw=true "Logo")
 <div align="center">
-Electron Custom Kernel for the Samsung Galaxy A13 (Exynos850)
+[Electron Custom Kernel](https://www.boffy.neocities.org/ElectronKernel) for the Samsung Galaxy A13 (Exynos850)
 </div>
 	
 # what the hell is this
