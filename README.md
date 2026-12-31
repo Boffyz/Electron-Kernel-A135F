@@ -38,7 +38,7 @@ Personal fork of [langsdorffkernel A13 kernel](https://github.com/s5e3830-dev/la
 <div>
 <img src="Geekbench/Screenshot_20261230-130059_Geekbench 7.png" width="250">
 </div>
-<p>(it says the a14 exynos because of a custom vendor)</p>
+<p>(model is A145F because of a custom vendor)</p>
 
 
 > [!CAUTION]
