@@ -8,7 +8,7 @@
 Personal fork of [langsdorffkernel A13 kernel](https://github.com/s5e3830-dev/langsdorffkernel-a13), modified to make the **Exynos850** prosessor to be *a fucking nuclear bomb* (or just me try to learn android kernel development :3)
 
 <details>
-  <summary><h1>Features?</h1></summary>
+  <summary>Features?</summary>
 	
 - **KazeSU** as *its root solution*
 - CPU overclocked to **2210MHz (2.21 GHz)** with an experimental **2300MHz (2.3 GHz)** top step exposed in cpufreq
