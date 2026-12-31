@@ -30,10 +30,10 @@ Personal fork of [langsdorffkernel A13 kernel](https://github.com/s5e3830-dev/la
 # Geekbench benchmark results
 
 `2.0ghz`
-<img src="Geekbench/Screenshot_20261230-123411_Geekbench 7.png">
+<img src="Geekbench/Screenshot_20261230-123411_Geekbench 7.png" width="50">
 
 `2.3ghz`
-<img src="Geekbench/Screenshot_20261230-130059_Geekbench 7.png">
+<img src="Geekbench/Screenshot_20261230-130059_Geekbench 7.png" width="50">
 
 
 > [!CAUTION]
