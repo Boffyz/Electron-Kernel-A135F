@@ -27,6 +27,11 @@ Personal fork of [langsdorffkernel A13 kernel](https://github.com/s5e3830-dev/la
 
 - Boots into the **energy-aware governor** by default (you can change it though a kernel-tuning app)
 
+# Geekbench benchmark results
+`2.0ghz`
+
+`2.3ghz`
+
 
 > [!CAUTION]
 > **I'm not responsible for bricked devices, random bootloops, or your A13 Exynos refusing to boot.**
