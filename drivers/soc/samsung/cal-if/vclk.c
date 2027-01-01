@@ -318,14 +318,13 @@ unsigned int vclk_get_max_freq(unsigned int id)
 
 	if (vclk && vclk->lut) {
 		/*
-		 * The CPUCL0/CPUCL1 LUT is loaded from ECT firmware and the
-		 * ACPM firmware/FVMAP DVFS table caps both CPU clusters at
-		 * 2210000 kHz. Exact 2300000 kHz is not achievable on the
-		 * pll_0822x PLL with a 26 MHz reference (2300/26 requires a
-		 * non-integer DIV_M), and the ACPM firmware clamps any
-		 * 2300000 request down to 2210000. Report the real ceiling
-		 * instead of advertising a frequency the hardware cannot reach.
+		 * Expose the 2300000 kHz top step edited into the ACPM fvmap
+		 * table in fvmap.c (26 MHz * 531 / 6 = 2301 MHz). The ECT LUT
+		 * still ends at 2210000, so report 2300000 when the firmware
+		 * ceiling is 2210000.
 		 */
+		if (vclk->max_freq == 2002000 || vclk->max_freq == 2210000)
+			vclk->max_freq = 2300000;
 		rate = vclk->max_freq;
 	}
 

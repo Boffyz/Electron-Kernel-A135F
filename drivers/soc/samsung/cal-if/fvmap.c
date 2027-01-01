@@ -136,14 +136,14 @@ attr_percent(MARGIN_DISP, disp_margin);
 attr_percent(MARGIN_AUD, aud_margin);
 attr_percent(MARGIN_CP, cp_margin);
 
-/* State of the 2.3 GHz fvmap edit per CPU cluster: -1 = not run, 0 = ok. */
-static int fvmap_oc_state[2] = { -1, -1 };
+/* State of the fvmap OC edits: -1 = not run, 0 = ok. */
+static int fvmap_oc_state[3] = { -1, -1, -1 };
 
 static ssize_t show_fvmap_oc(struct kobject *kobj, struct kobj_attribute *attr,
 			     char *buf)
 {
-	return snprintf(buf, PAGE_SIZE, "cpucl0=%d cpucl1=%d\n",
-			fvmap_oc_state[0], fvmap_oc_state[1]);
+	return snprintf(buf, PAGE_SIZE, "cpucl0=%d cpucl1=%d g3d=%d\n",
+			fvmap_oc_state[0], fvmap_oc_state[1], fvmap_oc_state[2]);
 }
 
 static struct kobj_attribute fvmap_oc_attr =
@@ -451,6 +451,93 @@ static void fvmap_oc_cpucl(void __iomem *sram, int idx, u32 expect_pll_addr)
 		FVMAP_OC_OLD_LOW);
 }
 
+/*
+ * Small GPU top step in the ACPM fvmap table (G3D).
+ *
+ * The G3D table already holds 11 levels and tops out at 1196 MHz /
+ * 893750 uV. The lowest level (100000 kHz) is not in the kernel GPU
+ * DVFS table, so drop it, shift the 10 remaining levels down by one
+ * slot and add a modest 1248 MHz level at the top:
+ *
+ *   26 MHz * 192 / 4 = 1248 MHz (M=192, P=4, S=0)
+ *   925000 uV (1196 MHz + 31.25 mV)
+ *
+ * Offsets, table sizes, num_of_lv (11) and PLL level stay unchanged.
+ * The edit is skipped when the table does not match the expected layout.
+ */
+#define FVMAP_OC_IDX_G3D	4
+#define FVMAP_OC_G3D_OLD_LV	11
+#define FVMAP_OC_G3D_RATE	1248000
+#define FVMAP_OC_G3D_VOLT	925000
+#define FVMAP_OC_G3D_PLL_CON3	0x00c00400
+#define FVMAP_OC_G3D_OLD_RATE	1196000
+#define FVMAP_OC_G3D_OLD_VOLT	893750
+#define FVMAP_OC_G3D_OLD_LOW	100000
+
+static void fvmap_oc_g3d(void __iomem *sram, int idx)
+{
+	void __iomem *hdr = sram + idx * sizeof(struct fvmap_header);
+	u16 o_members, o_ratevolt, o_tables, pll_off;
+	u16 pll_level;
+	u32 pll_addr, rate, volt, low_rate;
+	int i;
+
+	if (readb(hdr) != idx || readb(hdr + 1) != FVMAP_OC_G3D_OLD_LV ||
+	    readb(hdr + 2) != 1 || readb(hdr + 3) != 1) {
+		pr_warn("fvmap oc: g3d: unexpected header (type %d, num_of_lv %d, members %d, pll %d)\n",
+			readb(hdr), readb(hdr + 1), readb(hdr + 2), readb(hdr + 3));
+		fvmap_oc_state[2] = 1;
+		return;
+	}
+
+	o_members = readw(hdr + 18);
+	o_ratevolt = readw(hdr + 20);
+	o_tables = readw(hdr + 22);
+	pll_off = readw(sram + o_members);
+	pll_addr = readl(sram + pll_off);
+	pll_level = readw(sram + pll_off + 6);
+	rate = readl(sram + o_ratevolt);
+	volt = readl(sram + o_ratevolt + 4);
+	low_rate = readl(sram + o_ratevolt + (FVMAP_OC_G3D_OLD_LV - 1) * 8);
+
+	if (rate != FVMAP_OC_G3D_OLD_RATE || volt != FVMAP_OC_G3D_OLD_VOLT ||
+	    low_rate != FVMAP_OC_G3D_OLD_LOW || pll_level != FVMAP_OC_G3D_OLD_LV) {
+		pr_warn("fvmap oc: g3d: unexpected table (rate %u, volt %u, low %u, pll %#x, level %u)\n",
+			rate, volt, low_rate, pll_addr, pll_level);
+		fvmap_oc_state[2] = 2;
+		return;
+	}
+
+	/* One level index byte per level; must be 0..10. */
+	for (i = 0; i < FVMAP_OC_G3D_OLD_LV; i++) {
+		if (readb(sram + o_tables + i) != i) {
+			pr_warn("fvmap oc: g3d: unexpected table entry %d at level %d\n",
+				readb(sram + o_tables + i), i);
+			fvmap_oc_state[2] = 3;
+			return;
+		}
+	}
+
+	/* Shift levels 0..9 down by one slot, from high index to low. */
+	for (i = FVMAP_OC_G3D_OLD_LV - 1; i >= 1; i--) {
+		writel(readl(sram + o_ratevolt + (i - 1) * 8),
+		       sram + o_ratevolt + i * 8);
+		writel(readl(sram + o_ratevolt + (i - 1) * 8 + 4),
+		       sram + o_ratevolt + i * 8 + 4);
+		writel(readl(sram + pll_off + 8 + (i - 1) * 4),
+		       sram + pll_off + 8 + i * 4);
+	}
+
+	writel(FVMAP_OC_G3D_RATE, sram + o_ratevolt);
+	writel(FVMAP_OC_G3D_VOLT, sram + o_ratevolt + 4);
+	writel(FVMAP_OC_G3D_PLL_CON3, sram + pll_off + 8);
+
+	fvmap_oc_state[2] = 0;
+	pr_info("fvmap oc: g3d: in-place top %d kHz, %d uV, PLL_CON3 %#x, dropped %d kHz\n",
+		FVMAP_OC_G3D_RATE, FVMAP_OC_G3D_VOLT, FVMAP_OC_G3D_PLL_CON3,
+		FVMAP_OC_G3D_OLD_LOW);
+}
+
 int fvmap_init(void __iomem *sram_base)
 {
 	void __iomem *map_base;
@@ -464,6 +551,7 @@ int fvmap_init(void __iomem *sram_base)
 	margin_table_init();
 	fvmap_oc_cpucl(sram_base, FVMAP_OC_IDX_CPUCL0, 0xa090010c);
 	fvmap_oc_cpucl(sram_base, FVMAP_OC_IDX_CPUCL1, 0xa080010c);
+	fvmap_oc_g3d(sram_base, FVMAP_OC_IDX_G3D);
 	fvmap_copy_from_sram(map_base, sram_base);
 
 	/* percent margin for each doamin at runtime */
