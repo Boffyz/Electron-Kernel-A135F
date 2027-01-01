@@ -1,3 +1,12 @@
+ui_print("  ______ _           _                     _  __                    _ ");
+ui_print(" |  ____| |         | |                   | |/ /                   | |");
+ui_print(" | |__  | | ___  ___| |_ _ __ ___  _ __   | ' / ___ _ __ _ __   ___| |");
+ui_print(" |  __| | |/ _ \\/ __| __| '__/ _ \\| '_ \\  |  < / _ \\ '__| '_ \\ / _ \\ |");
+ui_print(" | |____| |  __/ (__| |_| | | (_) | | | | | . \\  __/ |  | | | |  __/ |");
+ui_print(" |______|_|\\___|\\___|\\__|_|  \\___/|_| |_| |_|\\_\\___|_|  |_| |_|\\___|_|");
+ui_print("");
+ui_print("");
+
 # ro.boot.bootloader is <model><region><version>, e.g. A135FXXSEEZB2
 assert(is_substring("A135F", getprop("ro.boot.bootloader")) || is_substring("A135M", getprop("ro.boot.bootloader")) || abort("This kernel is for SM-A135F/M only."));
 ui_print("Flashing boot");
