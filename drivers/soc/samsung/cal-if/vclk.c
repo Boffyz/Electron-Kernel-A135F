@@ -237,8 +237,20 @@ unsigned long vclk_recalc_rate(unsigned int id)
 		}
 
 		if (i == vclk->num_rates) {
-			vclk->vrate = 0;
-			pr_debug("%s:%x failed\n", __func__, id);
+			/*
+			 * The G3D 1248 MHz step has no ECT LUT entry, so no entry
+			 * matches the hardware state. cal_dfs_set_rate() already
+			 * stored the rate ACPM accepted in vclk->vrate; keep it
+			 * instead of reporting 0 to the GPU driver.
+			 */
+			if (IS_ACPM_VCLK(vclk->id) && vclk->name &&
+			    !strcmp(vclk->name, "G3D") && vclk->vrate == 1248000) {
+				pr_debug("%s:%s keep %u kHz without LUT entry\n",
+					 __func__, vclk->name, vclk->vrate);
+			} else {
+				vclk->vrate = 0;
+				pr_debug("%s:%x failed\n", __func__, id);
+			}
 		}
 	} else {
 		vclk->vrate = ra_recalc_rate(vclk->list[0]);
