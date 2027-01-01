@@ -136,7 +136,21 @@ attr_percent(MARGIN_DISP, disp_margin);
 attr_percent(MARGIN_AUD, aud_margin);
 attr_percent(MARGIN_CP, cp_margin);
 
+/* State of the 2.3 GHz fvmap edit per CPU cluster: -1 = not run, 0 = ok. */
+static int fvmap_oc_state[2] = { -1, -1 };
+
+static ssize_t show_fvmap_oc(struct kobject *kobj, struct kobj_attribute *attr,
+			     char *buf)
+{
+	return snprintf(buf, PAGE_SIZE, "cpucl0=%d cpucl1=%d\n",
+			fvmap_oc_state[0], fvmap_oc_state[1]);
+}
+
+static struct kobj_attribute fvmap_oc_attr =
+__ATTR(fvmap_oc, 0444, show_fvmap_oc, NULL);
+
 static struct attribute *percent_margin_attrs[] = {
+	&fvmap_oc_attr.attr,
 	&mif_margin_percent.attr,
 	&int_margin_percent.attr,
 	&cpucl0_margin_percent.attr,
@@ -345,71 +359,42 @@ static void fvmap_copy_from_sram(void __iomem *map_base, void __iomem *sram_base
  * Real 2.3 GHz top step in the ACPM fvmap table.
  *
  * ACPM firmware owns CPUCL0/CPUCL1 DVFS and looks up each FREQ_REQ in
- * the rate/volt table in ACPM SRAM. The original CPUCL tables are
- * packed with 19 levels and have no free space to add a 20th one, so
- * the whole set of per-cluster tables is copied to free space at the
- * end of the fvmap area with one extra top level:
+ * the rate/volt table in ACPM SRAM. The original CPUCL0/CPUCL1 tables
+ * hold 19 levels and end at 130000 kHz, a level the kernel never
+ * requests (the cpufreq list stops at 442000 kHz). To add 2300000 kHz
+ * without moving any table, drop the 130000 kHz level and shift the 18
+ * remaining levels down by one slot, all in place:
  *
  *   level 0: 2300000 kHz, 1250000 uV, PLL_CON3 0x02130600
  *            (M=531, P=6, S=0 -> 26 MHz * 531 / 6 = 2301 MHz)
- *   level 1..19: the original 19 levels, starting with
- *                2210000 kHz, 1225000 uV, PLL_CON3 0x00ff0300
+ *   level 1: 2210000 kHz (was level 0), ...
+ *   level 18: 182000 kHz (was level 17)
  *
- * The old tables stay in place, unused. Header fields num_of_lv,
- * o_ratevolt and o_tables, and the PLL member offset, are updated to
- * point at the new copies.
+ * Offsets, table sizes, num_of_lv (19) and PLL level stay unchanged.
+ * Only level 0 in the original table was proven to work, so keep the
+ * layout identical and change only the contents.
  */
 #define FVMAP_OC_IDX_CPUCL0	2
 #define FVMAP_OC_IDX_CPUCL1	3
 #define FVMAP_OC_OLD_LV		19
-#define FVMAP_OC_NEW_LV		20
 #define FVMAP_OC_RATE		2300000
 #define FVMAP_OC_VOLT		1250000
 #define FVMAP_OC_PLL_CON3	0x02130600
 #define FVMAP_OC_OLD_PLL	0x00ff0300
+#define FVMAP_OC_OLD_LOW	130000
 
-/* New table area: CPUCL0 at 0x1000, CPUCL1 at 0x1200. Old data ends ~0x5a0. */
-#define FVMAP_OC_BASE_CPUCL0	0x1000
-#define FVMAP_OC_BASE_CPUCL1	0x1200
-#define FVMAP_OC_TABLES_OFF	0x00	/* 20 levels * 2 bytes */
-#define FVMAP_OC_RV_OFF		0x28	/* 20 levels * 8 bytes */
-#define FVMAP_OC_PLL_OFF	0xc8	/* 8 byte header + 20 * 4 bytes pms */
-#define FVMAP_OC_BLOCK_LEN	0x120
-
-static int fvmap_oc_region_zero(void __iomem *sram, unsigned int off,
-				unsigned int len)
-{
-	unsigned int i;
-
-	for (i = 0; i < len; i++)
-		if (readb(sram + off + i))
-			return 0;
-
-	return 1;
-}
-
-static void fvmap_oc_copy(void __iomem *sram, unsigned int dst,
-			  unsigned int src, unsigned int len)
-{
-	unsigned int i;
-
-	for (i = 0; i < len; i += 4)
-		writel(readl(sram + src + i), sram + dst + i);
-}
-
-static void fvmap_oc_cpucl(void __iomem *sram, int idx, u32 expect_pll_addr,
-			   unsigned int new_base)
+static void fvmap_oc_cpucl(void __iomem *sram, int idx, u32 expect_pll_addr)
 {
 	void __iomem *hdr = sram + idx * sizeof(struct fvmap_header);
 	u16 o_members, o_ratevolt, o_tables, pll_off;
-	u16 o_lock, pll_level;
-	u32 pll_addr, rate, pms;
-	unsigned int new_tables, new_rv, new_pll;
+	u16 pll_level;
+	u32 pll_addr, rate, pms, low_rate;
 	int i;
 
 	if (readb(hdr) != idx || readb(hdr + 1) != FVMAP_OC_OLD_LV) {
 		pr_warn("fvmap oc: idx %d: unexpected header (type %d, num_of_lv %d)\n",
 			idx, readb(hdr), readb(hdr + 1));
+		fvmap_oc_state[idx - 2] = 1;
 		return;
 	}
 
@@ -418,59 +403,52 @@ static void fvmap_oc_cpucl(void __iomem *sram, int idx, u32 expect_pll_addr,
 	o_tables = readw(hdr + 22);
 	pll_off = readw(sram + o_members);
 	pll_addr = readl(sram + pll_off);
-	o_lock = readw(sram + pll_off + 4);
 	pll_level = readw(sram + pll_off + 6);
 	rate = readl(sram + o_ratevolt);
 	pms = readl(sram + pll_off + 8);
+	low_rate = readl(sram + o_ratevolt + (FVMAP_OC_OLD_LV - 1) * 8);
 
 	if (pll_addr != expect_pll_addr || rate != 2210000 ||
 	    pms != FVMAP_OC_OLD_PLL || pll_level != FVMAP_OC_OLD_LV) {
 		pr_warn("fvmap oc: idx %d: unexpected table (rate %u, pll %#x, pms %#x, level %u)\n",
 			idx, rate, pll_addr, pms, pll_level);
+		fvmap_oc_state[idx - 2] = 2;
 		return;
 	}
 
-	if (new_base + FVMAP_OC_BLOCK_LEN > FVMAP_SIZE ||
-	    !fvmap_oc_region_zero(sram, new_base, FVMAP_OC_BLOCK_LEN)) {
-		pr_warn("fvmap oc: idx %d: target area %#x is not free\n",
-			idx, new_base);
+	if (low_rate != FVMAP_OC_OLD_LOW) {
+		pr_warn("fvmap oc: idx %d: unexpected lowest rate %u\n",
+			idx, low_rate);
+		fvmap_oc_state[idx - 2] = 3;
 		return;
 	}
 
-	new_tables = new_base + FVMAP_OC_TABLES_OFF;
-	new_rv = new_base + FVMAP_OC_RV_OFF;
-	new_pll = new_base + FVMAP_OC_PLL_OFF;
-
-	/* tables: one (level index, class) pair per level, new top first */
-	writeb(0, sram + new_tables);
-	writeb(readb(sram + o_tables + 1), sram + new_tables + 1);
-	for (i = 0; i < FVMAP_OC_OLD_LV; i++) {
-		writeb(i + 1, sram + new_tables + (i + 1) * 2);
-		writeb(readb(sram + o_tables + i * 2 + 1),
-		       sram + new_tables + (i + 1) * 2 + 1);
+	/* Shift levels 0..17 down by one slot, from high index to low. */
+	for (i = FVMAP_OC_OLD_LV - 1; i >= 1; i--) {
+		/* rate/volt (8 bytes per level) */
+		writel(readl(sram + o_ratevolt + (i - 1) * 8),
+		       sram + o_ratevolt + i * 8);
+		writel(readl(sram + o_ratevolt + (i - 1) * 8 + 4),
+		       sram + o_ratevolt + i * 8 + 4);
+		/* PLL pms (4 bytes per level, after the 8-byte header) */
+		writel(readl(sram + pll_off + 8 + (i - 1) * 4),
+		       sram + pll_off + 8 + i * 4);
+		/* tables: (level index, class) pair per level */
+		writeb(i, sram + o_tables + i * 2);
+		writeb(readb(sram + o_tables + (i - 1) * 2 + 1),
+		       sram + o_tables + i * 2 + 1);
 	}
 
-	/* rate/volt: new top level, then the 19 original levels */
-	writel(FVMAP_OC_RATE, sram + new_rv);
-	writel(FVMAP_OC_VOLT, sram + new_rv + 4);
-	fvmap_oc_copy(sram, new_rv + 8, o_ratevolt, FVMAP_OC_OLD_LV * 8);
+	/* New top level. tables[0] keeps the old top class byte. */
+	writel(FVMAP_OC_RATE, sram + o_ratevolt);
+	writel(FVMAP_OC_VOLT, sram + o_ratevolt + 4);
+	writel(FVMAP_OC_PLL_CON3, sram + pll_off + 8);
+	writeb(0, sram + o_tables);
 
-	/* PLL block: same address, 20 pms entries, new top pms first */
-	writel(pll_addr, sram + new_pll);
-	writew(o_lock, sram + new_pll + 4);
-	writew(FVMAP_OC_NEW_LV, sram + new_pll + 6);
-	writel(FVMAP_OC_PLL_CON3, sram + new_pll + 8);
-	fvmap_oc_copy(sram, new_pll + 12, pll_off + 8, FVMAP_OC_OLD_LV * 4);
-
-	/* switch the domain to the new copies */
-	writew(new_pll, sram + o_members);
-	writew(new_rv, hdr + 20);
-	writew(new_tables, hdr + 22);
-	writeb(FVMAP_OC_NEW_LV, hdr + 1);
-
-	pr_info("fvmap oc: idx %d: %d levels, top %d kHz, %d uV, PLL_CON3 %#x, tables at %#x\n",
-		idx, FVMAP_OC_NEW_LV, FVMAP_OC_RATE, FVMAP_OC_VOLT,
-		FVMAP_OC_PLL_CON3, new_base);
+	fvmap_oc_state[idx - 2] = 0;
+	pr_info("fvmap oc: idx %d: in-place top %d kHz, %d uV, PLL_CON3 %#x, dropped %d kHz\n",
+		idx, FVMAP_OC_RATE, FVMAP_OC_VOLT, FVMAP_OC_PLL_CON3,
+		FVMAP_OC_OLD_LOW);
 }
 
 int fvmap_init(void __iomem *sram_base)
@@ -484,10 +462,8 @@ int fvmap_init(void __iomem *sram_base)
 	sram_fvmap_base = sram_base;
 	pr_info("%s:fvmap initialize %p\n", __func__, sram_base);
 	margin_table_init();
-	fvmap_oc_cpucl(sram_base, FVMAP_OC_IDX_CPUCL0, 0xa090010c,
-			FVMAP_OC_BASE_CPUCL0);
-	fvmap_oc_cpucl(sram_base, FVMAP_OC_IDX_CPUCL1, 0xa080010c,
-			FVMAP_OC_BASE_CPUCL1);
+	fvmap_oc_cpucl(sram_base, FVMAP_OC_IDX_CPUCL0, 0xa090010c);
+	fvmap_oc_cpucl(sram_base, FVMAP_OC_IDX_CPUCL1, 0xa080010c);
 	fvmap_copy_from_sram(map_base, sram_base);
 
 	/* percent margin for each doamin at runtime */
