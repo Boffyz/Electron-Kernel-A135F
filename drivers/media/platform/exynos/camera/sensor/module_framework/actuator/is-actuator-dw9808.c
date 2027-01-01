@@ -135,6 +135,18 @@ int sensor_dw9808_init(struct i2c_client *client, struct is_caldata_list_dw9808 
 		 */
 		control_mode = cal_data->control_mode;
 		pre_scale = cal_data->prescale;
+		sac_time = cal_data->resonance;
+		/*
+		 * Use the default settings when the AF calibration data is empty
+		 * (for example, the EEPROM data was not loaded). A resonance of 0
+		 * makes the VCM buzz and click.
+		 */
+		if (control_mode == 0 && pre_scale == 0 && sac_time == 0) {
+			warn("[%s] empty AF cal data, use defaults\n", __func__);
+			control_mode = 0x03;
+			pre_scale = 0x01;
+			sac_time = 0x36;
+		}
 		dbg_actuator("[%s]AF Cal data: control_mode=0x%2x, pre_scale=0x%2x\n", __func__, control_mode, pre_scale);
 
 		i2c_data[0] = REG_MODE;
@@ -147,7 +159,6 @@ int sensor_dw9808_init(struct i2c_client *client, struct is_caldata_list_dw9808 
 		 * SACT[5:0]
 		 * SACT period = 6.3ms + SACT[5:0] * 0.1ms
 		 */
-		sac_time = cal_data->resonance;
 		dbg_actuator("[%s]AF Cal data: sac_time=0x%2x\n", __func__, sac_time);
 
 		i2c_data[0] = REG_RESONANCE;
@@ -252,22 +263,30 @@ static int sensor_dw9808_init_position(struct i2c_client *client,
 		sensor_dw9808_print_log(init_step);
 
 	} else {
-		ret = sensor_dw9808_write_position(client, DEF_DW9808_FIRST_POSITION);
-		if (ret < 0)
-			goto p_err;
+		const u32 target = DEF_DW9808_SECOND_POSITION;
+		u32 pos;
 
-		msleep(DEF_DW9808_FIRST_DELAY);
+		/*
+		 * Move the lens in small steps. The old sequence jumped to 100 and
+		 * then to 180 in one write each; the fast jump makes the VCM click
+		 * when the camera app opens.
+		 */
+		for (pos = 30; pos < target; pos += 30) {
+			ret = sensor_dw9808_write_position(client, pos);
+			if (ret < 0)
+				goto p_err;
+			msleep(10);
+		}
 
-		ret = sensor_dw9808_write_position(client, DEF_DW9808_SECOND_POSITION);
+		ret = sensor_dw9808_write_position(client, target);
 		if (ret < 0)
 			goto p_err;
 
 		msleep(DEF_DW9808_SECOND_DELAY);
 
-		actuator->position = DEF_DW9808_SECOND_POSITION;
+		actuator->position = target;
 
-		dbg_actuator("initial position %d, %d setting\n",
-			DEF_DW9808_FIRST_POSITION, DEF_DW9808_SECOND_POSITION);
+		dbg_actuator("initial position %d setting\n", target);
 	}
 
 p_err:
@@ -552,6 +571,25 @@ int sensor_dw9808_actuator_set_position(struct v4l2_subdev *subdev, u32 *info)
 	/* debug option : fixed position testing */
 	if (sysfs_actuator.enable_fixed)
 		position = sysfs_actuator.fixed_position;
+
+	/*
+	 * A large jump makes the VCM click. Move in small steps of 32 when the
+	 * target is far from the current position.
+	 */
+	if ((position > actuator->position ? position - actuator->position
+					  : actuator->position - position) > 64) {
+		int cur = actuator->position;
+		int target = position;
+		int step = (target > cur) ? 32 : -32;
+
+		for (cur += step; step > 0 ? cur < target : cur > target;
+				cur += step) {
+			ret = sensor_dw9808_write_position(client, cur);
+			if (ret < 0)
+				goto p_err;
+			msleep(10);
+		}
+	}
 
 	/* position Set */
 	ret = sensor_dw9808_write_position(client, position);
