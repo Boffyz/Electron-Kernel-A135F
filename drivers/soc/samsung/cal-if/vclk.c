@@ -1,6 +1,7 @@
 #include <linux/types.h>
 #include <linux/kernel.h>
 #include <linux/io.h>
+#include <linux/string.h>
 #include <soc/samsung/ect_parser.h>
 
 #include "cmucal.h"
@@ -354,9 +355,25 @@ int vclk_get_rate_table(unsigned int id, unsigned long *table)
 	if (!vclk || !IS_VCLK(vclk->id))
 		return 0;
 	if (vclk->lut) {
-		for (i = 0; i < vclk->num_rates; i++)
-			table[i] = vclk->lut[i].rate;
-		nums = vclk->num_rates;
+		/*
+		 * The G3D fvmap table was edited in place to add a 1248 MHz top
+		 * step and drop the unused 100 MHz step. ECT still reports the
+		 * old 11 rates, so report the same shifted rate list here. This
+		 * keeps the rate list aligned with the fvmap voltage table.
+		 */
+		if (IS_ACPM_VCLK(vclk->id) && vclk->name &&
+		    !strcmp(vclk->name, "G3D") && vclk->num_rates == 11 &&
+		    vclk->lut[0].rate == 1196000 &&
+		    vclk->lut[10].rate == 100000) {
+			table[0] = 1248000;
+			for (i = 1; i < vclk->num_rates; i++)
+				table[i] = vclk->lut[i - 1].rate;
+			nums = vclk->num_rates;
+		} else {
+			for (i = 0; i < vclk->num_rates; i++)
+				table[i] = vclk->lut[i].rate;
+			nums = vclk->num_rates;
+		}
 	}
 
 	return nums;
